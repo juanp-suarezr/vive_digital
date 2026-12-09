@@ -189,10 +189,16 @@ class RegistroController extends Controller
             'dignatario' => 'required',
         ]);
 
-        // Obtener el punto correspondiente
-        $puntos = Puntos::where('code', $request->codePunto)->get();
+        // Obtener el punto correspondiente (excluyendo puntos con usuario bloqueado)
+        $punto = Puntos::activos()->where('code', $request->codePunto)->first();
 
-        DB::transaction(function () use ($request, $puntos) {
+        if (!$punto) {
+            return redirect()->back()->withErrors([
+                'codePunto' => 'El punto Vive Digital seleccionado no está disponible.',
+            ]);
+        }
+
+        DB::transaction(function () use ($request, $punto) {
 
             $nombres = strtolower($request->nombres);
             $apellidos = strtolower($request->apellidos);
@@ -213,7 +219,7 @@ class RegistroController extends Controller
                 'condicion' => $request->condicion,
                 'etnia' => $request->etnia,
                 'nivel_estudio' => $request->nivel_estudio,
-                'id_puntos' => $puntos[0]->id,
+                'id_puntos' => $punto->id,
                 'tipo_servicio' => $request->tipo_servicio,
                 'dignatario' => $request->dignatario,
             ]);

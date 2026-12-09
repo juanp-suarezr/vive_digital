@@ -32,6 +32,13 @@ class Puntos extends Model
         return $this->hasOne(User::class, 'id', 'id_user');
     }
 
+    public function scopeActivos($query)
+    {
+        return $query->whereDoesntHave('usuario', function ($q) {
+            $q->where('estado', 'Bloqueado');
+        });
+    }
+
     // Definir la relación inversa con Ofertas
     public function ofertas()
     {

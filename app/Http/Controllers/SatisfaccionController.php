@@ -91,7 +91,7 @@ class SatisfaccionController extends Controller
         return Inertia::render(
             'FormularioSatisfaccion',
             [
-                'puntos' => Puntos::all(),
+                'puntos' => Puntos::activos()->get(),
 
             ]
         );
@@ -120,6 +120,14 @@ class SatisfaccionController extends Controller
 
         ]);
 
+
+        $puntoActivo = Puntos::activos()->where('id', $request->id_punto)->exists();
+
+        if (!$puntoActivo) {
+            return redirect()->back()->withErrors([
+                'id_punto' => 'El punto Vive Digital seleccionado no está disponible.',
+            ]);
+        }
 
         DB::transaction(function () use ($request) {
             $nombre = strtolower($request->nombre);

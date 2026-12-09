@@ -27,7 +27,7 @@ class RegisteredUserController extends Controller
         return Inertia::render(
             'Auth/Register', 
             [
-                'puntos' => Puntos::all(),
+                'puntos' => Puntos::activos()->get(),
                 'fecha_inicio' => $fecha_inicio,
             ]
         );
