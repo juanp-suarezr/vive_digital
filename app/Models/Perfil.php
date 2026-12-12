@@ -28,6 +28,7 @@ class Perfil extends Model
         'facebook',
         'twitter',
         'banner',
+        'id_punto',
     ];
 
     public function punto()

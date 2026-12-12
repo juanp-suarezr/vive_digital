@@ -56,7 +56,14 @@
                 <ListBulletIcon class="h-6 w-6 text-white" />
                 <span class="mx-3">Total inscritos </span>
             </nav-link>
-            <SeparadorMenu v-if="$page.props.user.permissions.includes('rol-listar')">Configuración</SeparadorMenu>
+            <SeparadorMenu v-if="$page.props.user.permissions.includes('rol-listar') || $page.props.user.roles.includes('Supervisor')">Configuración</SeparadorMenu>
+            <nav-link
+                v-if="$page.props.user.permissions.includes('rol-listar') || $page.props.user.permissions.includes('usuarios-listar') || $page.props.user.roles.includes('Supervisor')"
+                :href="route('admin.puntos.index')"
+                :active="route().current().includes('admin.puntos')">
+                <BuildingOffice2Icon class="h-6 w-6 text-white" />
+                <span class="mx-3">Puntos Vive Digital</span>
+            </nav-link>
             <nav-link v-if="$page.props.user.permissions.includes('usuarios-listar')" :href="route('users.index')"
                 :active="route().current().includes('users')">
                 <UserGroupIcon class="h-6 w-6 text-white" />
@@ -80,7 +87,7 @@ import SeparadorMenu from "@/Components/SeparadorMenu.vue";
 import { Link } from '@inertiajs/vue3';
 import imglogo_w from '/public/assets/img/logo_white.webp'
 import { ref } from 'vue'
-import { FingerPrintIcon, UserGroupIcon, HomeIcon, FireIcon, ClipboardDocumentIcon, DocumentIcon, AcademicCapIcon, ListBulletIcon, CheckIcon, DocumentArrowUpIcon, ChatBubbleLeftRightIcon } from '@heroicons/vue/24/solid'
+import { FingerPrintIcon, UserGroupIcon, HomeIcon, FireIcon, ClipboardDocumentIcon, DocumentIcon, AcademicCapIcon, ListBulletIcon, CheckIcon, DocumentArrowUpIcon, ChatBubbleLeftRightIcon, BuildingOffice2Icon } from '@heroicons/vue/24/solid'
 
 export default {
     components: {
@@ -97,6 +104,7 @@ export default {
         CheckIcon,
         DocumentArrowUpIcon,
         ChatBubbleLeftRightIcon,
+        BuildingOffice2Icon,
         SeparadorMenu
     },
 

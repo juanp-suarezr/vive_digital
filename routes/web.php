@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminPuntosController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CapacitacionesController;
 use App\Http\Controllers\CargueMasivoController;
@@ -200,6 +201,15 @@ Route::group(['middleware' => ['auth']], function () {
     Route::resource('eventos', EventosController::class);
     Route::resource('registradosUnicos', RegistrosGemelosController::class);
     Route::resource('satisfaccion', SatisfaccionController::class);
+
+    // ADMINISTRACIÓN DE PUNTOS VIVE DIGITAL
+    Route::get('/admin-puntos', [AdminPuntosController::class, 'index'])->name('admin.puntos.index');
+    Route::get('/admin-puntos/create', [AdminPuntosController::class, 'create'])->name('admin.puntos.create');
+    Route::post('/admin-puntos', [AdminPuntosController::class, 'store'])->name('admin.puntos.store');
+    Route::get('/admin-puntos/{id}', [AdminPuntosController::class, 'show'])->name('admin.puntos.show');
+    Route::get('/admin-puntos/{id}/edit', [AdminPuntosController::class, 'edit'])->name('admin.puntos.edit');
+    Route::patch('/admin-puntos/{id}', [AdminPuntosController::class, 'update'])->name('admin.puntos.update');
+    Route::patch('/admin-puntos/{id}/toggle-estado', [AdminPuntosController::class, 'toggleEstado'])->name('admin.puntos.toggleEstado');
 });
 
 
