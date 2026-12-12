@@ -181,6 +181,32 @@
                         </p>
                     </div>
                 </div>
+
+                <!-- Leyenda compacta de códigos -->
+                <div
+                    v-if="comparativa.length > 0"
+                    class="lg:col-span-12 bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center gap-2 text-xs text-gray-600"
+                >
+                    <span class="font-semibold text-gray-700 mr-1">Referencia de códigos:</span>
+                    <span
+                        v-for="item in comparativa"
+                        :key="item.id"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 border border-gray-200"
+                    >
+                        <span
+                            class="w-2 h-2 rounded-full shrink-0"
+                            :class="
+                                item.estado === 'Bloqueado'
+                                    ? 'bg-red-500'
+                                    : item.estado === 'Activo'
+                                    ? 'bg-lime-500'
+                                    : 'bg-amber-500'
+                            "
+                        ></span>
+                        <b class="text-indigo-800">{{ item.code || `#${item.id}` }}</b>
+                        <span class="text-gray-600">{{ item.nombre }}</span>
+                    </span>
+                </div>
             </div>
         </div>
 
@@ -528,9 +554,12 @@ const formatNumber = (val) => {
     return new Intl.NumberFormat("es-CO").format(val ?? 0);
 };
 
-const shortLabel = (name) => {
-    if (!name) return "";
-    return name.length > 18 ? name.slice(0, 16) + "…" : name;
+const pointChartLabel = (punto) => {
+    if (punto?.code && String(punto.code).trim() !== "") {
+        return String(punto.code).trim();
+    }
+    const name = punto?.nombre || "";
+    return name.length > 14 ? name.slice(0, 12) + "…" : name;
 };
 
 const getInitials = (name) => {
@@ -543,9 +572,9 @@ const getInitials = (name) => {
         .join("");
 };
 
-// Chart 1: Registrados por punto
+// Chart 1: Registrados por punto (etiqueta por código)
 const registrosChartData = computed(() => ({
-    labels: props.comparativa.map((p) => shortLabel(p.nombre)),
+    labels: props.comparativa.map((p) => pointChartLabel(p)),
     datasets: [
         {
             label: "Registrados",
@@ -562,9 +591,9 @@ const registrosChartData = computed(() => ({
     ],
 }));
 
-// Chart 2: Ofertas y Certificados por punto
+// Chart 2: Ofertas y Certificados por punto (etiqueta por código)
 const ofertasChartData = computed(() => ({
-    labels: props.comparativa.map((p) => shortLabel(p.nombre)),
+    labels: props.comparativa.map((p) => pointChartLabel(p)),
     datasets: [
         {
             label: "Ofertas",
@@ -597,29 +626,63 @@ const estadoChartData = computed(() => ({
     ],
 }));
 
-const barOptions = {
+const tooltipTitleCallback = (items) => {
+    const idx = items?.[0]?.dataIndex;
+    const p = idx !== undefined ? props.comparativa[idx] : null;
+    if (!p) return items?.[0]?.label ?? "";
+    const codeText = p.code ? ` (${p.code})` : "";
+    return `${p.nombre}${codeText} — ${p.estado}`;
+};
+
+const barOptions = computed(() => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: { display: false },
+        tooltip: {
+            callbacks: {
+                title: tooltipTitleCallback,
+            },
+        },
     },
     scales: {
         y: { beginAtZero: true, grid: { color: "#F1F5F9" } },
-        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        x: {
+            grid: { display: false },
+            ticks: {
+                autoSkip: false,
+                maxRotation: 35,
+                minRotation: 0,
+                font: { size: 11, weight: "600" },
+            },
+        },
     },
-};
+}));
 
-const groupedBarOptions = {
+const groupedBarOptions = computed(() => ({
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: {
+            callbacks: {
+                title: tooltipTitleCallback,
+            },
+        },
     },
     scales: {
         y: { beginAtZero: true, grid: { color: "#F1F5F9" } },
-        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        x: {
+            grid: { display: false },
+            ticks: {
+                autoSkip: false,
+                maxRotation: 35,
+                minRotation: 0,
+                font: { size: 11, weight: "600" },
+            },
+        },
     },
-};
+}));
 
 const doughnutOptions = {
     responsive: true,
